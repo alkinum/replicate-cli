@@ -38,7 +38,7 @@ export function registerShortcuts(root: Command): void {
     })
   );
   const imageEdit = addInputOptions(image.command("edit").description("edit an image"));
-  imageEdit.requiredOption("--model <owner/name>", "model ref").requiredOption("--image <path>", "input image").option("--prompt <text>", "edit prompt").option("-o, --output <dir>", "output directory").option("--async", "return immediately").option("--validate-schema", "fetch model schema and validate inputs before creating prediction").option("--dry-run", "preview request").action(
+  imageEdit.requiredOption("--model <owner/name>", "model ref").requiredOption("--image <path>", "input image").option("--prompt <text>", "edit prompt").option("-o, --output <dir>", "output directory").option("--async", "return immediately").option("--wait <seconds>", "sync wait seconds", "60").option("--validate-schema", "fetch model schema and validate inputs before creating prediction").option("--dry-run", "preview request").action(
     action("prediction", async (command) => {
       const opts = command.opts();
       const initialBundle = await clientFor(command, !opts.dryRun);

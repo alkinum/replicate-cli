@@ -7,6 +7,7 @@ import { applyInputFiles, downloadArtifacts, normalizeFileMode, previewFileInput
 import { runWithOutput, throwIfMissing } from "../lib/output.js";
 import {
   mergeInput,
+  parseCancelAfter,
   parseDurationMs,
   parseLimit,
   parseModelRef,
@@ -248,12 +249,8 @@ export async function createPrediction(
   const bundle = await clientFor(command, !options.dryRun);
   const headers: Record<string, string> = {};
   if (options.sync) headers.Prefer = `wait=${parseWaitSeconds(options.wait, 60)}`;
-  if (options.deadline) {
-    const deadlineMs = parseDurationMs(options.deadline);
-    if (deadlineMs !== undefined && deadlineMs < 5000) {
-      throw new CliError("invalid_deadline", "--deadline must be at least 5 seconds.");
-    }
-    headers["Cancel-After"] = options.deadline;
+  if (options.deadline !== undefined) {
+    headers["Cancel-After"] = parseCancelAfter(options.deadline);
   }
 
   const body: Record<string, unknown> = {

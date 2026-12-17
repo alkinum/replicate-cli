@@ -235,7 +235,7 @@ export function formatCommandResult(
         ["ID", "NAME", "BYTES", "EXPIRES"],
         items.map((item) => [
           item.id,
-          item.name ?? item.filename,
+          item.name ?? item.filename ?? item.content_type,
           item.size ?? item.bytes,
           item.expires_at,
         ]),
@@ -244,14 +244,15 @@ export function formatCommandResult(
   }
   if (
     type === "search" ||
-    (type === "models" && (value.models || value.collections || value.docs))
+    (type === "models" &&
+      (value.models || value.collections || value.pages || value.docs))
   ) {
     return (
-      ["models", "collections", "docs"]
+      ["models", "collections", "pages", "docs"]
         .filter((key) => Array.isArray(value[key]))
         .map((key) =>
           table(
-            key === "docs"
+            key === "pages" || key === "docs"
               ? "Documentation"
               : key === "models"
                 ? "Models"
@@ -259,9 +260,15 @@ export function formatCommandResult(
             ["NAME", "DESCRIPTION / URL"],
             value[key].map((entry: unknown) => {
               const item = record(entry);
+              const model =
+                key === "models" && item.model ? record(item.model) : item;
+              const metadata = key === "models" ? record(item.metadata) : {};
               return [
-                modelName(item) ?? item.title,
-                item.description ?? item.url,
+                modelName(model) ?? model.title,
+                model.description ||
+                  metadata.generated_description ||
+                  model.href ||
+                  model.url,
               ];
             }),
           ),

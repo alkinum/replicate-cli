@@ -173,6 +173,21 @@ export function parseWaitSeconds(value: string | number | undefined, fallback = 
   return raw;
 }
 
+export function parseCancelAfter(input: string): string {
+  const value = input.trim();
+  if (!/^(?:\d+|(?:\d+[hms])+)$/.test(value)) {
+    throw new CliError(
+      "invalid_deadline",
+      "--deadline must use Replicate Cancel-After format (seconds or combinations of h, m, s, such as 30, 30s, 5m, or 1h30m45s)."
+    );
+  }
+  const durationMs = parseDurationMs(value) ?? 0;
+  if (durationMs < 5000) {
+    throw new CliError("invalid_deadline", "--deadline must be at least 5 seconds.");
+  }
+  return value;
+}
+
 export function parseLimit(
   value: string | number | undefined,
   options: { min?: number; max?: number } = {}

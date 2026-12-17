@@ -2,6 +2,7 @@ import type { Command } from "commander";
 import { z } from "zod";
 import { CliError } from "./errors.js";
 import {
+  parseCancelAfter,
   parseDurationMs,
   parseLimit,
   parseModelRef,
@@ -209,11 +210,7 @@ export function validateCommand(command: Command): void {
         "Choose either --sync or --async.",
       );
     if (opts.wait !== undefined) parseWaitSeconds(opts.wait);
-    if (opts.deadline && (parseDurationMs(opts.deadline) ?? 0) < 5000)
-      throw new CliError(
-        "invalid_deadline",
-        "--deadline must be at least 5 seconds.",
-      );
+    if (opts.deadline !== undefined) parseCancelAfter(opts.deadline);
     webhookOptions(opts.webhook, opts.webhookEvents);
     if (opts.validateSchema && opts.deployment)
       throw new CliError(
