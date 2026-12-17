@@ -164,5 +164,36 @@ describe("CLI command contract", () => {
     ]);
     expect(tooShortDeadline.code).toBe(1);
     expect(JSON.parse(tooShortDeadline.stdout).error.code).toBe("invalid_deadline");
+
+    const msDeadline = await runCliResult([
+      "--json",
+      "run",
+      "owner/model",
+      "--input",
+      "prompt=test",
+      "--deadline",
+      "5000ms",
+      "--dry-run"
+    ]);
+    expect(msDeadline.code).toBe(1);
+    expect(JSON.parse(msDeadline.stdout).error.code).toBe("invalid_deadline");
+  });
+
+  it("supports --wait on image edit dry-run previews", async () => {
+    const result = await runCliResult([
+      "--json",
+      "image",
+      "edit",
+      "--model",
+      "owner/model",
+      "--image",
+      "https://example.com/input.png",
+      "--wait",
+      "15",
+      "--dry-run"
+    ]);
+    expect(result.code).toBe(0);
+    const output = JSON.parse(result.stdout);
+    expect(output.data.headers.Prefer).toBe("wait=15");
   });
 });

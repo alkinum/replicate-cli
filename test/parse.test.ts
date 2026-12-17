@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { mergeInput, parseDurationMs, parseKeyValues, parseLimit, parseModelRef, parseWaitSeconds, toQuery } from "../src/lib/parse.js";
+import { mergeInput, parseCancelAfter, parseDurationMs, parseKeyValues, parseLimit, parseModelRef, parseWaitSeconds, toQuery } from "../src/lib/parse.js";
 
 describe("parse utilities", () => {
   it.each(["owner/model:", "owner/model:v1:v2", "owner/..", "owner/model?other=true"])("rejects malformed model references: %s", value => {
@@ -71,5 +71,13 @@ describe("parse utilities", () => {
     expect(parseWaitSeconds("60")).toBe(60);
     expect(() => parseWaitSeconds("0")).toThrow("--wait must be an integer from 1 to 60.");
     expect(() => parseWaitSeconds("61")).toThrow("--wait must be an integer from 1 to 60.");
+  });
+
+  it("validates Replicate Cancel-After deadlines", () => {
+    expect(parseCancelAfter("30")).toBe("30");
+    expect(parseCancelAfter(" 1h30m45s ")).toBe("1h30m45s");
+    expect(() => parseCancelAfter("4s")).toThrow("--deadline must be at least 5 seconds.");
+    expect(() => parseCancelAfter("5000ms")).toThrow("--deadline must use Replicate Cancel-After format");
+    expect(() => parseCancelAfter("")).toThrow("--deadline must use Replicate Cancel-After format");
   });
 });

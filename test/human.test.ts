@@ -104,6 +104,67 @@ describe("human output", () => {
     });
   });
 
+  it("renders Replicate OpenAPI /v1/search responses with wrapped models and pages", () => {
+    const output = formatCommandResult(
+      "search",
+      asResult("search", {
+        query: "flux",
+        models: [
+          {
+            model: {
+              owner: "black-forest-labs",
+              name: "flux-schnell",
+              description: null,
+            },
+            metadata: {
+              generated_description: "Fast text-to-image model",
+              score: 0.98,
+            },
+          },
+        ],
+        collections: [
+          {
+            name: "Text to image",
+            slug: "text-to-image",
+            description: "Models that generate images from text prompts",
+          },
+        ],
+        pages: [
+          {
+            name: "Run a model",
+            href: "/docs/topics/predictions/run-a-model",
+          },
+        ],
+      }),
+      { operation: "search" },
+    );
+    expect(output).toContain("black-forest-labs/flux-schnell");
+    expect(output).toContain("Fast text-to-image model");
+    expect(output).toContain("Text to image");
+    expect(output).toContain("Documentation");
+    expect(output).toContain("Run a model");
+    expect(output).toContain("/docs/topics/predictions/run-a-model");
+  });
+
+  it("falls back to content_type when file list items omit filename", () => {
+    const output = formatCommandResult(
+      "files",
+      asResult("files", {
+        results: [
+          {
+            id: "file_123",
+            content_type: "image/png",
+            size: 2048,
+            expires_at: "2026-12-19T00:00:00Z",
+          },
+        ],
+      }),
+      { operation: "list" },
+    );
+    expect(output).toContain("file_123");
+    expect(output).toContain("image/png");
+  });
+
   it("neutralizes terminal controls in API error messages", async () => {
     const stderr = vi.spyOn(process.stderr, "write").mockReturnValue(true);
     const oldCode = process.exitCode;
