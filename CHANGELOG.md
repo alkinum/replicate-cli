@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1 — 2026-12-18
+
+### Changed
+
+- Update compatible dependencies (`@inquirer/prompts`, `@types/node`, `eslint`, `globals`, `prettier`, `tsx`, `typescript-eslint`, `vitest`), retaining TypeScript 6.x for ESLint compatibility and `@inquirer/prompts` 8.x / `tsup` 8.x for the supported Node.js minimum.
+- Remove the obsolete `minimatch` workspace override and refresh transitive dependencies (`minimatch` 11.0.13, `cross-spawn` 7.1.2) to resolve all reported security advisories.
+
+### Fixed
+
+- Render Replicate's OpenAPI `/v1/search` response structure (`models[].model`, `models[].metadata.generated_description`, and `pages[]`) accurately in human-readable terminal output while keeping backwards compatibility with flat fixtures.
+- Fall back to `content_type` when file list responses omit `name` and `filename`.
+- Validate `--deadline` against Replicate's `Cancel-After` header format (seconds or combinations of `h`, `m`, and `s`, minimum 5 seconds), rejecting unsupported millisecond durations and empty strings.
+- Expose `--wait <seconds>` on `image edit` so sync wait duration can be configured consistently with other generation shortcuts.
+
 ## 0.2.0 — 2026-11-11
 
 ### Added
